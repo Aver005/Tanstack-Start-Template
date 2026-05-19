@@ -1,0 +1,33 @@
+{
+    "name": "Ota Space — CRM для тимлидов и менеджеров",
+    "short_name": "Ota Space",
+    "description": "Ota Space — CRM для тимлидов и менеджеров: статусы сотрудников по дням, спринт-календарь, заявки, команды, офисы и бронирование рабочих мест.",
+    "lang": "ru",
+    "dir": "ltr",
+    "categories": ["productivity", "business"],
+    "icons": [
+        {
+            "src": "/favicon.ico",
+            "sizes": "64x64 32x32 24x24 16x16",
+            "type": "image/x-icon"
+        },
+        {
+            "src": "/logo192.png",
+            "type": "image/png",
+            "sizes": "192x192",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/logo512.png",
+            "type": "image/png",
+            "sizes": "512x512",
+            "purpose": "any maskable"
+        }
+    ],
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait",
+    "theme_color": "#5b3fe6",
+    "background_color": "#ffffff"
+}

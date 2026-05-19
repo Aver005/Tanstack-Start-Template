@@ -1,0 +1,472 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+    /* === Бренд-палитра (light). Всё построено вокруг королевского синего
+        --lagoon-deep oklch(0.5366 0.2574 270.85) — смещаем L/C при сохранении
+        hue ~270° (или соседним 268..290° для контрастных оттенков). Имена
+        переменных оставлены морскими (lagoon/sea-ink/sand/foam/palm/kicker)
+        для backward compatibility — менялась только семантика. === */
+    --brand-h: 270.85;
+
+    --lagoon-deep: oklch(0.5366 0.2574 var(--brand-h)); /* основной primary */
+    --lagoon: oklch(0.72 0.18 268); /* осветлённый — accent / ring */
+    --sea-ink: oklch(0.25 0.08 270); /* foreground (тёмно-сине-серый) */
+    --sea-ink-soft: oklch(0.52 0.06 270); /* muted text */
+    --palm: oklch(0.55 0.18 290); /* «вторичный» брендовый — фиолетовый */
+    --sand: oklch(0.96 0.02 268); /* secondary bg */
+    --foam: oklch(0.985 0.01 270); /* очень светлый акцент */
+    --surface: oklch(1 0 0 / 0.74);
+    --surface-strong: oklch(1 0 0 / 0.9);
+    --line: oklch(0.25 0.08 270 / 0.16);
+    --inset-glint: oklch(1 0 0 / 0.82);
+    --kicker: oklch(0.5 0.15 290 / 0.92); /* пурпурный для kicker-лейблов */
+    --bg-base: oklch(0.97 0.018 268);
+    --header-bg: oklch(0.99 0.008 270 / 0.84);
+    --chip-bg: oklch(1 0 0 / 0.8);
+    --chip-line: oklch(0.5366 0.2574 var(--brand-h) / 0.18);
+    --link-bg-hover: oklch(1 0 0 / 0.9);
+    --hero-a: oklch(0.5366 0.2574 var(--brand-h) / 0.22);
+    --hero-b: oklch(0.55 0.18 290 / 0.18);
+
+    /* Hover-вариант primary (затемнение базового тона) — раньше был
+     hardcode #246f76; теперь расчёт от --lagoon-deep. */
+    --primary-hover: oklch(0.46 0.24 var(--brand-h));
+
+    /* === Декорации body (radial-glows + grid). Light: мягкие свечения,
+        грид белыми тонкими линиями. Параметры — в переменных, чтобы
+        .dark подменил их без override-правил на :before/:after. === */
+    --decor-glow-1: oklch(1 0 0 / 0.8);
+    --decor-glow-2: oklch(0.5366 0.2574 var(--brand-h) / 0.18);
+    --decor-glow-3: oklch(0.55 0.18 290 / 0.14);
+    --decor-overlay-opacity: 0.28;
+    --decor-grid-line: oklch(1 0 0 / 0.07);
+    --decor-grid-line-soft: oklch(1 0 0 / 0.06);
+    --decor-grid-opacity: 0.14;
+    --decor-grid-mask: radial-gradient(
+        circle at 50% 30%,
+        black,
+        transparent 78%
+    );
+
+    /* Вертикальный градиент фона body. В light идём от тёплого sand-tint
+     к bg-base; в dark переопределяем, чтобы не было светлого пятна сверху. */
+    --bg-top: color-mix(in oklab, var(--sand) 68%, white);
+    --bg-mid: var(--foam);
+
+    /* === Семантические токены (shadcn-compatible) → биндинг на бренд. === */
+    --background: var(--bg-base);
+    --foreground: var(--sea-ink);
+    --card: var(--surface-strong);
+    --card-foreground: var(--sea-ink);
+    --popover: var(--surface-strong);
+    --popover-foreground: var(--sea-ink);
+    --primary: var(--lagoon-deep);
+    --primary-foreground: oklch(1 0 0);
+    --secondary: var(--sand);
+    --secondary-foreground: var(--sea-ink);
+    --muted: var(--sea-ink-soft);
+    --muted-foreground: var(--sea-ink-soft);
+    --accent: var(--lagoon);
+    --accent-foreground: var(--sea-ink);
+    --destructive: oklch(0.577 0.245 27.325);
+    --destructive-foreground: oklch(1 0 0);
+    --border: var(--line);
+    --input: var(--line);
+    --ring: var(--lagoon);
+
+    /* Графики — multicolor, не тянутся в бренд. */
+    --chart-1: oklch(0.646 0.222 41.116);
+    --chart-2: oklch(0.6 0.118 184.704);
+    --chart-3: oklch(0.398 0.07 227.392);
+    --chart-4: oklch(0.828 0.189 84.429);
+    --chart-5: oklch(0.769 0.188 70.08);
+
+    --radius: 0.625rem;
+
+    --sidebar: var(--surface-strong);
+    --sidebar-foreground: var(--sea-ink);
+    --sidebar-primary: var(--lagoon-deep);
+    --sidebar-primary-foreground: oklch(1 0 0);
+    --sidebar-accent: var(--sand);
+    --sidebar-accent-foreground: var(--sea-ink);
+    --sidebar-border: var(--line);
+    --sidebar-ring: var(--lagoon);
+}
+
+.dark {
+    /* === Бренд-палитра (dark). Тот же hue ~270°, но L переворачивается:
+        тёмный фон, светлый foreground; brand-primary становится посветлее
+        для читаемости на тёмном фоне. === */
+    --lagoon-deep: oklch(
+        0.64 0.16 var(--brand-h)
+    ); /* осветлённый primary для dark */
+    --lagoon: oklch(0.68 0.14 270);
+    --sea-ink: oklch(0.92 0.02 270);
+    --sea-ink-soft: oklch(0.76 0.03 270);
+    --palm: oklch(0.78 0.16 290);
+    --sand: oklch(0.22 0.025 270);
+    --foam: oklch(0.2 0.025 270);
+    --surface: oklch(0.2 0.025 270 / 0.8);
+    --surface-strong: oklch(0.18 0.025 270 / 0.92);
+    --line: oklch(0.78 0.16 270 / 0.18);
+    --inset-glint: oklch(0.85 0.05 270 / 0.14);
+    --kicker: oklch(0.85 0.13 290);
+    --bg-base: oklch(0.16 0.03 270);
+    --header-bg: oklch(0.16 0.03 270 / 0.8);
+    --chip-bg: oklch(0.2 0.025 270 / 0.9);
+    --chip-line: oklch(0.78 0.16 270 / 0.24);
+    --link-bg-hover: oklch(0.24 0.04 270 / 0.8);
+    --hero-a: oklch(0.78 0.16 var(--brand-h) / 0.18);
+    --hero-b: oklch(0.78 0.16 290 / 0.12);
+
+    --primary-hover: oklch(0.86 0.14 var(--brand-h));
+
+    /* Декорации в тёмной теме: вместо белого top-left bloom — глубокий
+     синий ambient. Свечения сильно приглушены и сдвинуты от верха к
+     середине-низу, чтобы шапка не светилась пятнами. Грид — слабые
+     брендовые линии, mask чуть мягче и поднят выше. */
+    --decor-glow-1: oklch(0.5366 0.2574 var(--brand-h) / 0.18);
+    --decor-glow-2: oklch(0.5366 0.2574 var(--brand-h) / 0.14);
+    --decor-glow-3: oklch(0.55 0.18 290 / 0.16);
+    --decor-overlay-opacity: 0.4;
+    --decor-grid-line: oklch(0.78 0.16 270 / 0.08);
+    --decor-grid-line-soft: oklch(0.78 0.16 270 / 0.06);
+    --decor-grid-opacity: 0.16;
+    --decor-grid-mask: radial-gradient(
+        circle at 50% 60%,
+        black,
+        transparent 72%
+    );
+
+    /* В тёмной теме верх НЕ осветляем — наоборот, делаем чуть глубже
+     чем bg-base, низ оставляем на bg-base. Получается ощущение «свет
+     идёт снизу-сбоку», а не из шапки. */
+    --bg-top: oklch(0.13 0.03 270);
+    --bg-mid: oklch(0.15 0.03 270);
+
+    /* Не-брендовые токены, у которых dark-вариант отличается. */
+    --destructive: oklch(0.396 0.141 25.723);
+    --chart-1: oklch(0.488 0.243 264.376);
+    --chart-2: oklch(0.696 0.17 162.48);
+    --chart-3: oklch(0.769 0.188 70.08);
+    --chart-4: oklch(0.627 0.265 303.9);
+    --chart-5: oklch(0.645 0.246 16.439);
+}
+
+@theme inline {
+    --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+
+    /* Семантические токены — bg-primary, text-muted-foreground, border-input и т.д. */
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    /* Бренд-палитра — text-sea-ink, bg-lagoon, border-line и т.д. */
+    --color-sea-ink: var(--sea-ink);
+    --color-sea-ink-soft: var(--sea-ink-soft);
+    --color-lagoon: var(--lagoon);
+    --color-lagoon-deep: var(--lagoon-deep);
+    --color-palm: var(--palm);
+    --color-sand: var(--sand);
+    --color-foam: var(--foam);
+    --color-surface: var(--surface);
+    --color-surface-strong: var(--surface-strong);
+    --color-line: var(--line);
+    --color-kicker: var(--kicker);
+    --color-bg-base: var(--bg-base);
+
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+
+    /* Breakpoints */
+    --breakpoint-xs: 480px;
+    --breakpoint-xxs: 360px;
+    --breakpoint-3xs: 320px;
+    --breakpoint-4xs: 280px;
+}
+
+html,
+body,
+#app {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    color: var(--sea-ink);
+    font-family: var(--font-sans);
+    background-color: var(--bg-base);
+    background:
+        radial-gradient(
+            1100px 620px at -8% -10%,
+            var(--hero-a),
+            transparent 58%
+        ),
+        radial-gradient(
+            1050px 620px at 112% -12%,
+            var(--hero-b),
+            transparent 62%
+        ),
+        radial-gradient(
+            720px 380px at 50% 115%,
+            oklch(0.5366 0.2574 var(--brand-h) / 0.1),
+            transparent 68%
+        ),
+        linear-gradient(
+            180deg,
+            var(--bg-top) 0%,
+            var(--bg-mid) 44%,
+            var(--bg-base) 100%
+        );
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: var(--decor-overlay-opacity);
+    background:
+        radial-gradient(
+            circle at 20% 15%,
+            var(--decor-glow-1),
+            transparent 34%
+        ),
+        radial-gradient(
+            circle at 78% 26%,
+            var(--decor-glow-2),
+            transparent 42%
+        ),
+        radial-gradient(circle at 42% 82%, var(--decor-glow-3), transparent 36%);
+    transition: opacity 220ms ease;
+}
+
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: var(--decor-grid-opacity);
+    background-image:
+        linear-gradient(var(--decor-grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--decor-grid-line-soft) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: var(--decor-grid-mask);
+    -webkit-mask-image: var(--decor-grid-mask);
+    transition: opacity 220ms ease;
+}
+
+a {
+    color: var(--lagoon-deep);
+    text-decoration-color: oklch(0.5366 0.2574 var(--brand-h) / 0.4);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+}
+
+a:hover {
+    color: var(--primary-hover);
+}
+
+code {
+    font-size: 0.9em;
+    border: 1px solid var(--line);
+    background: color-mix(in oklab, var(--surface-strong) 82%, white 18%);
+    border-radius: 7px;
+    padding: 2px 7px;
+}
+
+pre code {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    font-size: inherit;
+    color: inherit;
+}
+
+.prose pre {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #1d2e45;
+    color: #e8efff;
+}
+
+.page-wrap {
+    width: min(1080px, calc(100% - 2rem));
+    margin-inline: auto;
+}
+
+.display-title {
+    font-family: 'Fraunces', Georgia, serif;
+}
+
+.island-shell {
+    border: 1px solid var(--line);
+    background: linear-gradient(165deg, var(--surface-strong), var(--surface));
+    box-shadow:
+        0 1px 0 var(--inset-glint) inset,
+        0 22px 44px oklch(0.25 0.08 270 / 0.12),
+        0 6px 18px oklch(0.25 0.08 270 / 0.08);
+    backdrop-filter: blur(4px);
+}
+
+.feature-card {
+    background: linear-gradient(
+        165deg,
+        color-mix(in oklab, var(--surface-strong) 93%, white 7%),
+        var(--surface)
+    );
+    box-shadow:
+        0 1px 0 var(--inset-glint) inset,
+        0 18px 34px oklch(0.25 0.08 270 / 0.12),
+        0 4px 14px oklch(0.25 0.08 270 / 0.06);
+}
+
+.feature-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--lagoon-deep) 35%, var(--line));
+}
+
+button,
+.island-shell,
+a {
+    transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease,
+        transform 180ms ease;
+}
+
+.island-kicker {
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 700;
+    font-size: 0.69rem;
+    color: var(--kicker);
+}
+
+.nav-link {
+    position: relative;
+    text-decoration: none;
+    color: var(--sea-ink-soft);
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -8px;
+    width: 100%;
+    height: 2px;
+    transform: scaleX(0);
+    transform-origin: left;
+    background: linear-gradient(90deg, var(--lagoon-deep), var(--palm));
+    transition: transform 170ms ease;
+}
+
+.nav-link:hover,
+.nav-link.is-active {
+    color: var(--sea-ink);
+}
+
+.nav-link:hover::after,
+.nav-link.is-active::after {
+    transform: scaleX(1);
+}
+
+.rise-in {
+    animation: rise-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.site-footer {
+    border-top: 1px solid var(--line);
+    background: color-mix(in oklab, var(--header-bg) 84%, transparent 16%);
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    body {
+        background-color: var(--background);
+        color: var(--foreground);
+    }
+}
+
+/* Тонкий брендовый скроллбар для контейнеров с горизонтальным/вертикальным
+   скроллом внутри карточек (грид статусов и т.п.). */
+.scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+    background: transparent;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+.scroll-thin:hover::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--lagoon-deep) 50%, var(--line));
+    background-clip: padding-box;
+}

@@ -1,0 +1,16 @@
+# Ota Space — CRM для тимлидов и менеджеров
+# https://www.robotstxt.org/robotstxt.html
+
+User-agent: *
+Allow: /$
+Allow: /login
+Disallow: /api/
+Disallow: /admin/
+Disallow: /grid
+Disallow: /requests
+Disallow: /teams
+Disallow: /offices
+Disallow: /my-bookings
+Disallow: /membership
+Disallow: /notifications
+Disallow: /faq

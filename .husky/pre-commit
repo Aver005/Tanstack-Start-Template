@@ -1,0 +1,30 @@
+#!/usr/bin/env sh
+# Pre-commit гейт для Ota Space.
+#
+# Гоняем те же четыре проверки, что и в CI:
+#   - tsc -b         типы
+#   - eslint         FSD layer-direction + общий линт
+#   - imports:check  относительных ../../ в src/ быть не должно
+#   - format:check   Allman-форматирование на месте
+#
+# Если что-то падает — коммит блокируется. Чтобы поправить «по горячему»:
+#   bun run format && bun run imports:fix
+#
+# Обход хука (`git commit --no-verify`) — только с явного согласия
+# пользователя, по правилам проекта.
+
+set -e
+
+echo "▸ tsc check"
+bun run check
+
+echo "▸ eslint"
+bun run lint
+
+echo "▸ imports check"
+bun run imports:check
+
+echo "▸ format check"
+bun run format:check
+
+echo "✓ pre-commit OK"
